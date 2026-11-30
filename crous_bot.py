@@ -1,6 +1,7 @@
 """
 Crous Paris bot
 - Checks trouverunlogement.lescrous.fr and monlogementetudiant.beta.gouv.fr (Paris)
+  and arpej.fr (all Île-de-France ARPEJ residences)
 - Keeps only offers at or below MAX_PRICE
 - Sends a phone notification with ntfy for every NEW offer
 - Remembers what it already sent in seen.json
@@ -152,6 +153,55 @@ def fetch_mle():
     return all_offers
 
 
+ARPEJ_URL = os.environ.get("ARPEJ_URL", "https://www.arpej.fr/fr/nos-residences/")
+# Which ARPEJ region to watch (exact title on the site). Empty = all of France.
+ARPEJ_REGION = os.environ.get("ARPEJ_REGION", "Île-de-France")
+# Skip the "partie Pour Jeunes Actifs" residences (they are for workers, not students)
+ARPEJ_SKIP_JEUNES_ACTIFS = os.environ.get("ARPEJ_SKIP_JEUNES_ACTIFS", "true") == "true"
+
+
+def parse_arpej_page(html):
+    """arpej.fr/fr/nos-residences/: every residence with its city, price and free rooms."""
+    soup = BeautifulSoup(html, "html.parser")
+    offers = []
+    for region in soup.select("div.residences-index__region"):
+        title = region.select_one(".residences-index__region-title")
+        region_name = title.find(string=True, recursive=False).strip() if title else ""
+        if ARPEJ_REGION and region_name.lower() != ARPEJ_REGION.lower():
+            continue
+        for city in region.select("li.residences-index__city"):
+            city_el = city.select_one(".residences-index__city-name")
+            city_name = city_el.get_text(strip=True) if city_el else ""
+            for item in city.select("li.residences-index__item"):
+                link = item.select_one("a")
+                if not link:
+                    continue
+                meta = " ".join(m.get_text(" ", strip=True) for m in item.select(".residences-index__meta"))
+                meta = re.sub(r"\s+", " ", meta)
+                price_m = re.search(r"dès\s*([\d\s.,]+)\s*€", meta)
+                avail_m = re.search(r"(\d+)\s*disponibles?", meta)
+                href = link.get("href", "")
+                price = parse_price(price_m.group(1)) if price_m else None
+                offers.append(
+                    {
+                        "id": href.rstrip("/").split("/")[-1],
+                        "name": link.get_text(strip=True),
+                        "address": city_name,
+                        "available": int(avail_m.group(1)) if avail_m else 0,
+                        "price_text": f"dès {price:.0f} €" if price is not None else "",
+                        "price": price,
+                        "url": href,
+                    }
+                )
+    return offers
+
+
+def fetch_arpej():
+    r = requests.get(ARPEJ_URL, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    return parse_arpej_page(r.text)
+
+
 def notify(title, message, click_url=None, priority=5, tags="house"):
     """Send a phone notification through ntfy (JSON = accents and € work)."""
     payload = {
@@ -236,12 +286,39 @@ def main():
     except Exception as e:
         print("MonLogementEtudiant error:", e)
 
+    # ---- Site 3: ARPEJ ----
+    arpej_ok = 0
+    try:
+        arpej = fetch_arpej()
+        print(f"ARPEJ: {len(arpej)} residence(s) read.")
+        arpej_ok = len(arpej)
+        for o in arpej:
+            if ARPEJ_SKIP_JEUNES_ACTIFS and "jeunes actifs" in o["name"].lower():
+                continue
+            if o["available"] <= 0 or o["price"] is None or o["price"] > MAX_PRICE:
+                continue
+            key = f"arpej|{o['id']}|{o['available']}"
+            if key in seen:
+                continue
+            msg = (
+                f"{o['name']} – {o['address']}\n{o['price_text']} / mois\n"
+                f"{o['available']} logement(s) disponible(s)\n"
+                "Touche cette notification pour voir la résidence et réserver vite !"
+            )
+            notify(f"🏠 ARPEJ dispo – {o['address']} – {o['price_text']}", msg, o["url"])
+            seen[key] = o["name"]
+            new.append(o)
+            print("NEW (ARPEJ):", o["name"], o["address"], o["price_text"], o["available"], o["url"])
+    except Exception as e:
+        print("ARPEJ error:", e)
+
     # Manual test run -> always send a "bot OK" notification
     if os.environ.get("TEST_NOTIFY") == "true":
         notify(
             "✅ Crous bot fonctionne",
             f"Crous Paris : {total} logement(s) affiché(s), {len(cheap)} à {MAX_PRICE:.0f} € ou moins. "
             f"MonLogementEtudiant : {mle_ok} résidence(s) lue(s). "
+            f"ARPEJ : {arpej_ok} résidence(s) lue(s). "
             "Tu recevras une alerte dès qu'un nouveau apparaît.",
             SEARCH_URL,
             priority=3,
