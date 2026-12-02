@@ -2,6 +2,8 @@
 Crous Paris bot
 - Checks trouverunlogement.lescrous.fr and monlogementetudiant.beta.gouv.fr (Paris)
   and arpej.fr (all Île-de-France ARPEJ residences)
+- Sorts everything by distance to INSTA (Paris 5) and En Place (Paris 11)
+- Sends the full list, nearest first, as one ntfy notification when it changes
 - Keeps only offers at or below MAX_PRICE
 - Sends a phone notification with ntfy for every NEW offer
 - Remembers what it already sent in seen.json
@@ -225,15 +227,111 @@ def notify(title, message, click_url=None, priority=5, tags="house"):
     print("ntfy:", r.status_code)
 
 
+# ---------- Distance to INSTA and En Place ----------
+PLACES = {
+    "INSTA": (48.844841, 2.35455),      # 17 rue Linné, 75005 Paris
+    "En Place": (48.858293, 2.388571),  # 13 rue de Mont-Louis, 75011 Paris
+}
+GEO_FILE = Path(__file__).with_name("geocache.json")
+
+
+def km(a, b):
+    """Straight-line distance in km."""
+    from math import asin, cos, radians, sin, sqrt
+    lat1, lon1, lat2, lon2 = map(radians, (a[0], a[1], b[0], b[1]))
+    h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
+    return 6371 * 2 * asin(sqrt(h))
+
+
+def geocode(text):
+    """Address -> (lat, lon) with the French government geocoder."""
+    if not text:
+        return None
+    for url in ("https://data.geopf.fr/geocodage/search", "https://api-adresse.data.gouv.fr/search/"):
+        try:
+            r = requests.get(url, params={"q": text[:200], "limit": 1}, timeout=15)
+            feats = r.json().get("features") or []
+            if feats:
+                lon, lat = feats[0]["geometry"]["coordinates"]
+                return [lat, lon]
+        except Exception:
+            continue
+    return None
+
+
+def coords_for(o, cache):
+    """GPS point of an offer: from its page (ARPEJ / MonLogementEtudiant), else geocode the address."""
+    key = o["url"] or o["name"]
+    if key in cache:
+        return cache[key]
+    pt = None
+    try:
+        html = requests.get(o["url"], headers=HEADERS, timeout=20).text
+        la = re.search(r'latitude\\?"\s*:\s*\\?"?(-?\d+\.\d+)', html)
+        lo = re.search(r'longitude\\?"\s*:\s*\\?"?(-?\d+\.\d+)', html)
+        if la and lo:
+            pt = [float(la.group(1)), float(lo.group(1))]
+    except Exception:
+        pass
+    if pt is None:
+        pt = geocode(o.get("address") or "") or geocode(f"{o['name']} {o.get('address', '')}")
+    if pt is not None:
+        cache[key] = pt
+    return pt
+
+
+def add_distances(offers, cache):
+    for o in offers:
+        pt = coords_for(o, cache)
+        o["dist"] = {n: km(pt, p) for n, p in PLACES.items()} if pt else None
+        o["score"] = sum(o["dist"].values()) if o["dist"] else 9999
+
+
+def dist_line(o):
+    if not o.get("dist"):
+        return "📍 Distance inconnue"
+    return "📍 " + " · ".join(f"{n} {d:.1f} km".replace(".", ",") for n, d in o["dist"].items())
+
+
+def send_list(offers, seen):
+    """One ntfy notification with everything available, nearest to INSTA + En Place first.
+    Sent only when the list changes."""
+    ranked = sorted(offers, key=lambda x: x["score"])
+    lines = []
+    for i, o in enumerate(ranked[:20], 1):
+        d = o.get("dist") or {}
+        f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
+        flag = "🚨 " if (is_paris(o.get("address")) or o["site"] == "Crous") else ""
+        price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
+        lines.append(f"{i}. {flag}{o['name']} ({o['address']}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}")
+    if len(ranked) > 20:
+        lines.append(f"… et {len(ranked) - 20} autre(s) plus loin")
+    signature = "|".join(f"{o['site']}:{o['id']}:{o.get('available', '')}" for o in ranked)
+    if signature == seen.get("_list_signature"):
+        return
+    seen["_list_signature"] = signature
+    if not ranked:
+        return
+    notify(
+        f"📋 {len(ranked)} logement(s) dispo – du plus proche au plus loin",
+        "\n".join(lines) + "\n\nDistances à vol d'oiseau vers INSTA (Paris 5) et En Place (Paris 11).",
+        priority=3,
+        tags="clipboard",
+    )
+
+
 def main():
     seen = json.loads(SEEN_FILE.read_text()) if SEEN_FILE.exists() else {}
+    cache = json.loads(GEO_FILE.read_text()) if GEO_FILE.exists() else {}
+    available = []  # everything available now (for the list)
+    pending = []    # new ones to notify
 
+    # ---- Site 1: Crous ----
     try:
         offers, total = fetch_all()
     except Exception as e:  # site down or blocked
         print("Crous error:", e)
         offers, total = [], 0
-
     print(f"Site says {total} housing(s); parsed {len(offers)} card(s).")
 
     # Safety: the site shows results but the bot can't read them -> layout changed
@@ -252,20 +350,12 @@ def main():
         seen.pop("_layout_warning_sent", None)
 
     cheap = [o for o in offers if o["price"] is not None and o["price"] <= MAX_PRICE]
-    new = [o for o in cheap if f"{o['id']}|{o['price_text']}" not in seen]
-
-    for o in new:
-        msg = (
-            f"{o['name']}\n{o['address']}\n{o['price_text']} / mois\n"
-            + " - ".join(o["details"][:3])
-            + "\nTouche cette notification pour ouvrir le logement et réserver vite !"
-        )
-        notify(f"🚨 PARIS – Crous – {o['price_text']}", msg, o["url"])
-        seen[f"{o['id']}|{o['price_text']}"] = o["name"]
-        print("NEW:", o["name"], o["price_text"], o["url"])
-
-    if not new:
-        print(f"Crous: nothing new at or below {MAX_PRICE:.0f} EUR.")
+    for o in cheap:
+        o["site"] = "Crous"
+        available.append(o)
+        key = f"{o['id']}|{o['price_text']}"
+        if key not in seen:
+            pending.append((o, key, "Crous", "ouvrir le logement et réserver vite !"))
 
     # ---- Site 2: monlogementetudiant.beta.gouv.fr ----
     mle_ok = 0
@@ -276,21 +366,11 @@ def main():
         for o in mle:
             if o["available"] <= 0 or o["price"] is None or o["price"] > MAX_PRICE:
                 continue
+            o["site"] = "MonLogementEtudiant"
+            available.append(o)
             key = f"mle|{o['id']}|{o['available']}"
-            if key in seen:
-                continue
-            msg = (
-                f"{o['name']} – {o['address']}\n{o['price_text']} / mois\n"
-                f"{o['available']} logement(s) disponible(s)\n"
-                "Touche cette notification pour voir la résidence et faire ta demande vite !"
-            )
-            if is_paris(o["address"]):
-                notify(f"🚨 PARIS – Logement étudiant dispo – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
-            else:
-                notify(f"🏠 Logement étudiant dispo – {o['address']} – {o['price_text']}", msg, o["url"], priority=3)
-            seen[key] = o["name"]
-            new.append(o)
-            print("NEW (MLE):", o["name"], o["price_text"], o["available"], o["url"])
+            if key not in seen:
+                pending.append((o, key, "Logement étudiant", "voir la résidence et faire ta demande vite !"))
     except Exception as e:
         print("MonLogementEtudiant error:", e)
 
@@ -305,32 +385,45 @@ def main():
                 continue
             if o["available"] <= 0 or o["price"] is None or o["price"] > MAX_PRICE:
                 continue
+            o["site"] = "ARPEJ"
+            available.append(o)
             key = f"arpej|{o['id']}|{o['available']}"
-            if key in seen:
-                continue
-            msg = (
-                f"{o['name']} – {o['address']}\n{o['price_text']} / mois\n"
-                f"{o['available']} logement(s) disponible(s)\n"
-                "Touche cette notification pour voir la résidence et réserver vite !"
-            )
-            # Paris = urgent alarm; suburbs = normal notification
-            if is_paris(o["address"]):
-                notify(f"🚨 PARIS – ARPEJ dispo – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
-            else:
-                notify(f"🏠 ARPEJ dispo – {o['address']} – {o['price_text']}", msg, o["url"], priority=3)
-            seen[key] = o["name"]
-            new.append(o)
-            print("NEW (ARPEJ):", o["name"], o["address"], o["price_text"], o["available"], o["url"])
+            if key not in seen:
+                pending.append((o, key, "ARPEJ", "voir la résidence et réserver vite !"))
     except Exception as e:
         print("ARPEJ error:", e)
 
+    # ---- Distances + alerts, nearest first ----
+    add_distances(available, cache)
+    # ntfy shows the newest on top -> send the farthest first so the nearest ends up on top
+    for o, key, label, action in sorted(pending, key=lambda x: x[0]["score"], reverse=True):
+        dispo = f"{o['available']} logement(s) disponible(s)\n" if o.get("available") else ""
+        details = (" - ".join(o.get("details", [])[:3]) + "\n") if o.get("site") == "Crous" else ""
+        msg = (
+            f"{o['name']} – {o['address']}\n{o['price_text']} / mois\n{dispo}{details}"
+            f"{dist_line(o)}\nTouche cette notification pour {action}"
+        )
+        if is_paris(o["address"]) or o["site"] == "Crous":
+            notify(f"🚨 PARIS – {label} – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
+        else:
+            notify(f"🏠 {label} – {o['address']} – {o['price_text']}", msg, o["url"], priority=3)
+        seen[key] = o["name"]
+        print("NEW:", o["site"], o["name"], o["address"], o["price_text"], dist_line(o), o["url"])
+    if not pending:
+        print(f"Nothing new at or below {MAX_PRICE:.0f} EUR.")
+
+    send_list(available, seen)
+
     # Manual test run -> always send a "bot OK" notification
     if os.environ.get("TEST_NOTIFY") == "true":
+        best = sorted(available, key=lambda x: x["score"])[:1]
+        top = f" Le plus proche : {best[0]['name']} ({dist_line(best[0])[2:]})." if best else ""
         notify(
             "✅ Crous bot fonctionne",
             f"Crous Paris : {total} logement(s) affiché(s), {len(cheap)} à {MAX_PRICE:.0f} € ou moins. "
             f"MonLogementEtudiant : {mle_ok} résidence(s) lue(s). "
             f"ARPEJ : {arpej_ok} résidence(s) lue(s). "
+            f"{len(available)} dispo en tout.{top} "
             "Tu recevras une alerte dès qu'un nouveau apparaît.",
             SEARCH_URL,
             priority=3,
@@ -338,6 +431,7 @@ def main():
         )
 
     SEEN_FILE.write_text(json.dumps(seen, ensure_ascii=False, indent=2))
+    GEO_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
