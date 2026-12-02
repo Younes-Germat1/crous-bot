@@ -209,7 +209,7 @@ def is_paris(place):
     return bool(re.search(r"\bparis\b", (place or "").lower())) or bool(re.match(r"\s*75\d{3}", place or ""))
 
 
-def notify(title, message, click_url=None, priority=5, tags="house"):
+def notify(title, message, click_url=None, priority=5, tags="house", actions=None):
     """Send a phone notification through ntfy (JSON = accents and € work)."""
     payload = {
         "topic": NTFY_TOPIC,
@@ -220,6 +220,8 @@ def notify(title, message, click_url=None, priority=5, tags="house"):
     }
     if click_url:
         payload["click"] = click_url
+    if actions:
+        payload["actions"] = actions
     if not NTFY_TOPIC:
         print("[no NTFY_TOPIC set] would send:", json.dumps(payload, ensure_ascii=False))
         return
@@ -294,29 +296,42 @@ def dist_line(o):
 
 
 def send_list(offers, seen):
-    """One ntfy notification with everything available, nearest to INSTA + En Place first.
-    Sent only when the list changes."""
+    """One ntfy notification with everything available, nearest to INSTA + En Place first,
+    each with its link. Sent only when the list changes."""
     ranked = sorted(offers, key=lambda x: x["score"])
-    lines = []
-    for i, o in enumerate(ranked[:20], 1):
-        d = o.get("dist") or {}
-        f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
-        flag = "🚨 " if (is_paris(o.get("address")) or o["site"] == "Crous") else ""
-        price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
-        lines.append(f"{i}. {flag}{o['name']} ({o['address']}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}")
-    if len(ranked) > 20:
-        lines.append(f"… et {len(ranked) - 20} autre(s) plus loin")
-    signature = "|".join(f"{o['site']}:{o['id']}:{o.get('available', '')}" for o in ranked)
+    signature = "v2|" + "|".join(f"{o['site']}:{o['id']}:{o.get('available', '')}" for o in ranked)
     if signature == seen.get("_list_signature"):
         return
     seen["_list_signature"] = signature
     if not ranked:
         return
+    footer = "\n\nDistances à vol d'oiseau vers INSTA (Paris 5) et En Place (Paris 11)."
+    lines = []
+    for i, o in enumerate(ranked, 1):
+        d = o.get("dist") or {}
+        f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
+        flag = "🚨 " if (is_paris(o.get("address")) or o["site"] == "Crous") else ""
+        price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
+        item = (
+            f"{i}. {flag}{o['name']} ({o['address']}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}\n"
+            f"👉 {o['url']}"
+        )
+        # ntfy messages must stay under 4096 bytes
+        if len(("\n\n".join(lines + [item]) + footer).encode()) > 3900:
+            lines.append(f"… et {len(ranked) - i + 1} autre(s) plus loin")
+            break
+        lines.append(item)
+    # Buttons to open the 3 nearest directly
+    actions = [
+        {"action": "view", "label": f"{n}. {o['name']}"[:40], "url": o["url"], "clear": False}
+        for n, o in enumerate(ranked[:3], 1)
+    ]
     notify(
         f"📋 {len(ranked)} logement(s) dispo – du plus proche au plus loin",
-        "\n".join(lines) + "\n\nDistances à vol d'oiseau vers INSTA (Paris 5) et En Place (Paris 11).",
+        "\n\n".join(lines) + footer,
         priority=3,
         tags="clipboard",
+        actions=actions,
     )
 
 
