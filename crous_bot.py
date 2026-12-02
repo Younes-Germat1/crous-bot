@@ -202,6 +202,11 @@ def fetch_arpej():
     return parse_arpej_page(r.text)
 
 
+def is_paris(place):
+    """True for 'Paris', 'Paris 18', '75018 Paris'... (not 'Cormeilles-en-Parisis')."""
+    return bool(re.search(r"\bparis\b", (place or "").lower())) or bool(re.match(r"\s*75\d{3}", place or ""))
+
+
 def notify(title, message, click_url=None, priority=5, tags="house"):
     """Send a phone notification through ntfy (JSON = accents and € work)."""
     payload = {
@@ -255,7 +260,7 @@ def main():
             + " - ".join(o["details"][:3])
             + "\nTouche cette notification pour ouvrir le logement et réserver vite !"
         )
-        notify(f"🏠 Nouveau logement Crous Paris – {o['price_text']}", msg, o["url"])
+        notify(f"🚨 PARIS – Crous – {o['price_text']}", msg, o["url"])
         seen[f"{o['id']}|{o['price_text']}"] = o["name"]
         print("NEW:", o["name"], o["price_text"], o["url"])
 
@@ -279,7 +284,10 @@ def main():
                 f"{o['available']} logement(s) disponible(s)\n"
                 "Touche cette notification pour voir la résidence et faire ta demande vite !"
             )
-            notify(f"🏠 Logement étudiant dispo à Paris – {o['price_text']}", msg, o["url"])
+            if is_paris(o["address"]):
+                notify(f"🚨 PARIS – Logement étudiant dispo – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
+            else:
+                notify(f"🏠 Logement étudiant dispo – {o['address']} – {o['price_text']}", msg, o["url"], priority=3)
             seen[key] = o["name"]
             new.append(o)
             print("NEW (MLE):", o["name"], o["price_text"], o["available"], o["url"])
@@ -305,7 +313,11 @@ def main():
                 f"{o['available']} logement(s) disponible(s)\n"
                 "Touche cette notification pour voir la résidence et réserver vite !"
             )
-            notify(f"🏠 ARPEJ dispo – {o['address']} – {o['price_text']}", msg, o["url"])
+            # Paris = urgent alarm; suburbs = normal notification
+            if is_paris(o["address"]):
+                notify(f"🚨 PARIS – ARPEJ dispo – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
+            else:
+                notify(f"🏠 ARPEJ dispo – {o['address']} – {o['price_text']}", msg, o["url"], priority=3)
             seen[key] = o["name"]
             new.append(o)
             print("NEW (ARPEJ):", o["name"], o["address"], o["price_text"], o["available"], o["url"])
