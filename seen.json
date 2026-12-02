@@ -32,5 +32,6 @@
   "arpej|pierrefitte-sur-seine|1": "Julie Potier",
   "mle|3825|2": "Erwin Guldner",
   "arpej|le-rodrigue-residence-etudiante-montreuil|1": "Le Rodrigue",
-  "_list_signature": "ARPEJ:le-rodrigue-residence-etudiante-montreuil:1|ARPEJ:frida-kahlo-residence-etudiante-montreuil:1|MonLogementEtudiant:3840:4|ARPEJ:alpha-residence-etudiante-aubervilliers:1|ARPEJ:volti-residence-etudiante-cachan:1|MonLogementEtudiant:3836:1|MonLogementEtudiant:3879:3|MonLogementEtudiant:3825:2|ARPEJ:jacques-henri-lartigue-residence-etudiante-courbevoie:1|ARPEJ:pierrefitte-sur-seine:1|ARPEJ:etudiant-bezons:1|ARPEJ:residence-etudiante-george-sand-eaubonne:2|ARPEJ:edgar-faure-residence-etudiante-palaiseau:1|ARPEJ:residence-etudiante-henri-langlois-bois-darcy:1|ARPEJ:etudiant-cergy:1"
+  "_list_signature": "v2|ARPEJ:le-rodrigue-residence-etudiante-montreuil:1|ARPEJ:frida-kahlo-residence-etudiante-montreuil:1|MonLogementEtudiant:3840:4|ARPEJ:alpha-residence-etudiante-aubervilliers:1|ARPEJ:volti-residence-etudiante-cachan:1|MonLogementEtudiant:3812:2|MonLogementEtudiant:3836:1|MonLogementEtudiant:3825:2|MonLogementEtudiant:3824:1|ARPEJ:jacques-henri-lartigue-residence-etudiante-courbevoie:1|ARPEJ:pierrefitte-sur-seine:1|ARPEJ:etudiant-bezons:1|ARPEJ:residence-etudiante-george-sand-eaubonne:2|ARPEJ:edgar-faure-residence-etudiante-palaiseau:1|ARPEJ:residence-etudiante-henri-langlois-bois-darcy:1|ARPEJ:etudiant-cergy:1",
+  "mle|3812|2": "Carmagnole"
 }
