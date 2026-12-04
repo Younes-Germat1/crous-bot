@@ -32,9 +32,12 @@
   "arpej|pierrefitte-sur-seine|1": "Julie Potier",
   "mle|3825|2": "Erwin Guldner",
   "arpej|le-rodrigue-residence-etudiante-montreuil|1": "Le Rodrigue",
-  "_list_signature": "v2|ARPEJ:frida-kahlo-residence-etudiante-montreuil:1|MonLogementEtudiant:3840:3|ARPEJ:alpha-residence-etudiante-aubervilliers:1|ARPEJ:neuilly-roule-residence-etudiante-neuilly-sur-seine:1|ARPEJ:volti-residence-etudiante-cachan:1|MonLogementEtudiant:3836:1|MonLogementEtudiant:3879:3|MonLogementEtudiant:3884:1|ARPEJ:pierrefitte-sur-seine:1|ARPEJ:residence-etudiante-george-sand-eaubonne:2|ARPEJ:edgar-faure-residence-etudiante-palaiseau:1|ARPEJ:residence-etudiante-henri-langlois-bois-darcy:1|ARPEJ:etudiant-cergy:1",
+  "_list_signature": "v2|ARPEJ:frida-kahlo-residence-etudiante-montreuil:1|MonLogementEtudiant:3840:3|ARPEJ:alpha-residence-etudiante-aubervilliers:1|ARPEJ:neuilly-roule-residence-etudiante-neuilly-sur-seine:1|MonLogementEtudiant:2104:1|ARPEJ:volti-residence-etudiante-cachan:1|MonLogementEtudiant:3836:1|ARPEJ:jean-francois-deniau-residence-etudiante-noisy-le-sec:1|MonLogementEtudiant:3879:3|ARPEJ:residence-etudiante-suresnes:2|ARPEJ:pierrefitte-sur-seine:1|ARPEJ:residence-etudiante-george-sand-eaubonne:2|ARPEJ:edgar-faure-residence-etudiante-palaiseau:1|ARPEJ:claudie-haignere-palaiseau:6|ARPEJ:residence-etudiante-henri-langlois-bois-darcy:1|ARPEJ:etudiant-cergy:1",
   "mle|3812|2": "Carmagnole",
   "mle|3884|1": "Pablo Picasso",
   "arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine|1": "Neuilly-Roule",
-  "mle|3840|3": "Julie Victoire Daubié"
+  "mle|3840|3": "Julie Victoire Daubié",
+  "arpej|claudie-haignere-palaiseau|6": "Claudie Haigneré – Palaiseau",
+  "arpej|residence-etudiante-suresnes|2": "Charles Frederick Worth",
+  "arpej|jean-francois-deniau-residence-etudiante-noisy-le-sec|1": "Jean-François Deniau"
 }
