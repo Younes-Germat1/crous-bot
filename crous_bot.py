@@ -1,7 +1,8 @@
 """
 Crous Paris bot
-- Checks trouverunlogement.lescrous.fr and monlogementetudiant.beta.gouv.fr (Paris)
-  and arpej.fr (all Île-de-France ARPEJ residences)
+- Checks trouverunlogement.lescrous.fr (Paris), arpej.fr, logement.smerra.fr (Fac-Habitat + Logifac)
+  and monlogementetudiant.beta.gouv.fr (all Île-de-France)
+- Alerts only when a residence becomes available (no repeats when its room count changes)
 - Sorts everything by distance to INSTA (Paris 5) and En Place (Paris 11)
 - Sends the full list, nearest first, as one ntfy notification when it changes
 - Keeps only offers at or below MAX_PRICE
@@ -20,7 +21,7 @@ from bs4 import BeautifulSoup
 
 # ---------- Settings (change these if you want) ----------
 MAX_PRICE = float(os.environ.get("MAX_PRICE", "600"))
-# Paris map area (west_north_east_south)
+# Paris map area (west_south_east_north)
 SEARCH_URL = os.environ.get(
     "SEARCH_URL",
     "https://trouverunlogement.lescrous.fr/tools/48/search"
@@ -28,7 +29,7 @@ SEARCH_URL = os.environ.get(
 )
 MLE_URL = os.environ.get(
     "MLE_URL",
-    "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/paris",
+    "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant?bbox=1.4462,48.1203,3.5592,49.2415",
 )
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")  # set as a GitHub secret
 # ----------------------------------------------------------
@@ -143,16 +144,67 @@ def parse_mle_page(html):
 
 
 def fetch_mle():
+    """All of Ile-de-France. Results come sorted by availability, so stop after the first page
+    that contains a residence with no free room."""
     all_offers = []
-    for page in range(1, 6):
-        url = MLE_URL + (f"?page={page}" if page > 1 else "")
+    sep = "&" if "?" in MLE_URL else "?"
+    for page in range(1, 26):
+        url = MLE_URL + (f"{sep}page={page}" if page > 1 else "")
         r = requests.get(url, headers=HEADERS, timeout=30)
         r.raise_for_status()
-        offers = [o for o in parse_mle_page(r.text) if o["id"] not in {x["id"] for x in all_offers}]
+        known = {x["id"] for x in all_offers}
+        offers = [o for o in parse_mle_page(r.text) if o["id"] not in known]
         if not offers:
             break
         all_offers.extend(offers)
+        if any(o["available"] <= 0 for o in offers):
+            break
     return all_offers
+
+
+FAC_URL = os.environ.get("FAC_URL", "https://logement.smerra.fr/ville/paris/")
+
+
+def parse_fac_page(html):
+    """logement.smerra.fr city page: Fac-Habitat + Logifac residences, with a status badge
+    ('Dispo immédiate', 'Dispo à venir', 'Complet')."""
+    soup = BeautifulSoup(html, "html.parser")
+    offers = []
+    for card in soup.select("div.card-logement"):
+        link = card.select_one("a[href]")
+        name = card.select_one("[data-residence-name]")
+        if not link or not name:
+            continue
+        addr_el = link.select_one("p")
+        address = addr_el.get_text(" ", strip=True) if addr_el else ""
+        price_el = card.select_one("p.text-sm span.font-semibold")
+        price = parse_price(price_el.get_text()) if price_el else None
+        status = ""
+        for p in card.select("p"):
+            t = p.get_text(" ", strip=True)
+            if re.search(r"(?i)dispo|complet", t):
+                status = t
+        offers.append(
+            {
+                "id": card.get("data-residence-id") or link["href"].rstrip("/").split("/")[-1],
+                "name": name.get_text(strip=True),
+                # "36 Allée Eric Chabeur, 75013, Paris" -> keep "75013 Paris" style for the city
+                "address": address,
+                "city": (lambda x: f"{x[-1]} ({x[-2]})" if len(x) >= 2 else address)([y.strip() for y in address.split(",")]),
+                "status": status,
+                "available": 1 if re.search(r"(?i)imm[ée]diate", status) else 0,
+                "price_text": f"{price:.0f} €" if price is not None else "",
+                "price": price,
+                "url": link["href"],
+            }
+        )
+    return offers
+
+
+def fetch_fac():
+    r = requests.get(FAC_URL, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    return parse_fac_page(r.text)
 
 
 ARPEJ_URL = os.environ.get("ARPEJ_URL", "https://www.arpej.fr/fr/nos-residences/")
@@ -299,7 +351,7 @@ def send_list(offers, seen):
     """One ntfy notification with everything available, nearest to INSTA + En Place first,
     each with its link. Sent only when the list changes."""
     ranked = sorted(offers, key=lambda x: x["score"])
-    signature = "v2|" + "|".join(f"{o['site']}:{o['id']}:{o.get('available', '')}" for o in ranked)
+    signature = "v3|" + "|".join(sorted(o["key"] for o in ranked))
     if signature == seen.get("_list_signature"):
         return
     seen["_list_signature"] = signature
@@ -310,10 +362,11 @@ def send_list(offers, seen):
     for i, o in enumerate(ranked, 1):
         d = o.get("dist") or {}
         f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
-        flag = "🚨 " if (is_paris(o.get("address")) or o["site"] == "Crous") else ""
+        place = o.get("city") or o.get("address", "")
+        flag = "🚨 " if (is_paris(place) or o["site"] == "Crous") else ""
         price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
         item = (
-            f"{i}. {flag}{o['name']} ({o['address']}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}\n"
+            f"{i}. {flag}{o['name']} ({place}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}\n"
             f"👉 {o['url']}"
         )
         # ntfy messages must stay under 4096 bytes
@@ -335,97 +388,116 @@ def send_list(offers, seen):
     )
 
 
+def _norm(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", (t or "").lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def same_key(o):
+    """Same residence listed on two sites (e.g. Fac-Habitat + MonLogementEtudiant + ARPEJ)."""
+    name = _norm(re.sub(r"(?i)fac-habitat|logifac|r[ée]sidence|\(.*?\)", " ", o["name"]))
+    place = o.get("city") or o.get("address", "")
+    city = _norm(re.sub(r"\(.*?\)|\d+", " ", place.split(",")[-1]))
+    city = re.sub(r"\s+sur\s+seine$", "", city)  # "saint ouen sur seine" == "saint ouen"
+    return f"{name}|{city}"
+
+
+SOURCE_ORDER = {"Crous": 0, "ARPEJ": 1, "Fac-Habitat": 2, "MonLogementEtudiant": 3}
+REALERT_HOURS = 12  # don't alert again for the same residence within this time
+
+
 def main():
+    import time
     seen = json.loads(SEEN_FILE.read_text()) if SEEN_FILE.exists() else {}
     cache = json.loads(GEO_FILE.read_text()) if GEO_FILE.exists() else {}
-    available = []  # everything available now (for the list)
-    pending = []    # new ones to notify
+    available = []  # everything available now
+    counts = {}
 
-    # ---- Site 1: Crous ----
+    # ---- Site 1: Crous (Paris) ----
     try:
         offers, total = fetch_all()
     except Exception as e:  # site down or blocked
         print("Crous error:", e)
         offers, total = [], 0
-    print(f"Site says {total} housing(s); parsed {len(offers)} card(s).")
-
-    # Safety: the site shows results but the bot can't read them -> layout changed
+    print(f"Crous: site says {total} housing(s); parsed {len(offers)} card(s).")
     if total > 0 and not offers:
         if not seen.get("_layout_warning_sent"):
             notify(
                 "Crous bot : mise à jour nécessaire",
                 "Le site Crous a changé de présentation, le bot n'arrive plus à lire les annonces.",
-                SEARCH_URL,
-                priority=3,
-                tags="warning",
+                SEARCH_URL, priority=3, tags="warning",
             )
             seen["_layout_warning_sent"] = True
-        offers = []
     else:
         seen.pop("_layout_warning_sent", None)
-
-    cheap = [o for o in offers if o["price"] is not None and o["price"] <= MAX_PRICE]
-    for o in cheap:
-        o["site"] = "Crous"
-        available.append(o)
-        key = f"{o['id']}|{o['price_text']}"
-        if key not in seen:
-            pending.append((o, key, "Crous", "ouvrir le logement et réserver vite !"))
-
-    # ---- Site 2: monlogementetudiant.beta.gouv.fr ----
-    mle_ok = 0
-    try:
-        mle = fetch_mle()
-        print(f"MonLogementEtudiant: {len(mle)} residence(s) read.")
-        mle_ok = len(mle)
-        for o in mle:
-            if o["available"] <= 0 or o["price"] is None or o["price"] > MAX_PRICE:
-                continue
-            o["site"] = "MonLogementEtudiant"
+    counts["Crous"] = total
+    for o in offers:
+        if o["price"] is not None and o["price"] <= MAX_PRICE:
+            o["site"], o["key"] = "Crous", f"crous|{o['id']}"
             available.append(o)
-            key = f"mle|{o['id']}|{o['available']}"
-            if key not in seen:
-                pending.append((o, key, "Logement étudiant", "voir la résidence et faire ta demande vite !"))
-    except Exception as e:
-        print("MonLogementEtudiant error:", e)
 
-    # ---- Site 3: ARPEJ ----
-    arpej_ok = 0
-    try:
-        arpej = fetch_arpej()
-        print(f"ARPEJ: {len(arpej)} residence(s) read.")
-        arpej_ok = len(arpej)
-        for o in arpej:
-            if ARPEJ_SKIP_JEUNES_ACTIFS and "jeunes actifs" in o["name"].lower():
-                continue
-            if o["available"] <= 0 or o["price"] is None or o["price"] > MAX_PRICE:
-                continue
-            o["site"] = "ARPEJ"
-            available.append(o)
-            key = f"arpej|{o['id']}|{o['available']}"
-            if key not in seen:
-                pending.append((o, key, "ARPEJ", "voir la résidence et réserver vite !"))
-    except Exception as e:
-        print("ARPEJ error:", e)
+    # ---- Other sites ----
+    def add(site, fetch, keep=lambda o: True):
+        try:
+            got = fetch()
+            counts[site] = len(got)
+            print(f"{site}: {len(got)} residence(s) read.")
+            for o in got:
+                if o["available"] <= 0 or o["price"] is None or o["price"] > MAX_PRICE or not keep(o):
+                    continue
+                o["site"], o["key"] = site, f"{site.lower()}|{o['id']}"
+                available.append(o)
+        except Exception as e:
+            counts[site] = "erreur"
+            print(f"{site} error:", e)
 
-    # ---- Distances + alerts, nearest first ----
+    add("ARPEJ", fetch_arpej, keep=lambda o: not (ARPEJ_SKIP_JEUNES_ACTIFS and "jeunes actifs" in o["name"].lower()))
+    add("Fac-Habitat", fetch_fac)
+    add("MonLogementEtudiant", fetch_mle)
+
+    # Same residence on two sites -> keep one (Crous, ARPEJ, Fac-Habitat before MonLogementEtudiant)
+    uniq = {}
+    for o in sorted(available, key=lambda x: SOURCE_ORDER.get(x["site"], 9)):
+        uniq.setdefault(same_key(o), o)
+    available = list(uniq.values())
+
     add_distances(available, cache)
+
+    # ---- Alerts: only when a residence BECOMES available (not when its room count changes) ----
+    now = time.time()
+    first_run = "_prev_available" not in seen
+    prev = set(seen.get("_prev_available", []))
+    last = seen.setdefault("_last_alert", {})
+    new = []
+    for o in available:
+        if o["key"] in prev or first_run:
+            continue
+        if now - last.get(o["key"], 0) < REALERT_HOURS * 3600:
+            continue
+        new.append(o)
     # ntfy shows the newest on top -> send the farthest first so the nearest ends up on top
-    for o, key, label, action in sorted(pending, key=lambda x: x[0]["score"], reverse=True):
-        dispo = f"{o['available']} logement(s) disponible(s)\n" if o.get("available") else ""
-        details = (" - ".join(o.get("details", [])[:3]) + "\n") if o.get("site") == "Crous" else ""
+    for o in sorted(new, key=lambda x: x["score"], reverse=True):
+        place = o.get("city") or o.get("address", "")
+        dispo = f"{o['available']} logement(s) disponible(s)\n" if o.get("available", 0) > 1 else ""
+        details = (" - ".join(o.get("details", [])[:3]) + "\n") if o["site"] == "Crous" else ""
         msg = (
-            f"{o['name']} – {o['address']}\n{o['price_text']} / mois\n{dispo}{details}"
-            f"{dist_line(o)}\nTouche cette notification pour {action}"
+            f"{o['name']} – {place}\n{o['price_text']} / mois\n{dispo}{details}"
+            f"{dist_line(o)}\nSite : {o['site']}\nTouche cette notification pour voir et réserver vite !"
         )
-        if is_paris(o["address"]) or o["site"] == "Crous":
-            notify(f"🚨 PARIS – {label} – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
+        if is_paris(place) or o["site"] == "Crous":
+            notify(f"🚨 PARIS – {o['site']} – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
         else:
-            notify(f"🏠 {label} – {o['address']} – {o['price_text']}", msg, o["url"], priority=3)
-        seen[key] = o["name"]
-        print("NEW:", o["site"], o["name"], o["address"], o["price_text"], dist_line(o), o["url"])
-    if not pending:
-        print(f"Nothing new at or below {MAX_PRICE:.0f} EUR.")
+            notify(f"🏠 {o['site']} – {place} – {o['price_text']}", msg, o["url"], priority=3)
+        last[o["key"]] = now
+        print("NEW:", o["site"], o["name"], place, o["price_text"], dist_line(o), o["url"])
+    if not new:
+        print("Nothing newly available.")
+    # forget old alert times (> 7 days)
+    for k in [k for k, t in last.items() if now - t > 7 * 86400]:
+        del last[k]
+    seen["_prev_available"] = sorted(o["key"] for o in available)
 
     send_list(available, seen)
 
@@ -433,16 +505,12 @@ def main():
     if os.environ.get("TEST_NOTIFY") == "true":
         best = sorted(available, key=lambda x: x["score"])[:1]
         top = f" Le plus proche : {best[0]['name']} ({dist_line(best[0])[2:]})." if best else ""
+        sites = " · ".join(f"{k} : {v}" for k, v in counts.items())
         notify(
             "✅ Crous bot fonctionne",
-            f"Crous Paris : {total} logement(s) affiché(s), {len(cheap)} à {MAX_PRICE:.0f} € ou moins. "
-            f"MonLogementEtudiant : {mle_ok} résidence(s) lue(s). "
-            f"ARPEJ : {arpej_ok} résidence(s) lue(s). "
-            f"{len(available)} dispo en tout.{top} "
-            "Tu recevras une alerte dès qu'un nouveau apparaît.",
-            SEARCH_URL,
-            priority=3,
-            tags="white_check_mark",
+            f"Lu : {sites}. {len(available)} résidence(s) dispo à {MAX_PRICE:.0f} € ou moins.{top} "
+            "Tu recevras une alerte dès qu'une nouvelle se libère.",
+            SEARCH_URL, priority=3, tags="white_check_mark",
         )
 
     SEEN_FILE.write_text(json.dumps(seen, ensure_ascii=False, indent=2))
