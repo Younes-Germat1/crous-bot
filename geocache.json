@@ -110,5 +110,145 @@
  "https://www.arpej.fr/fr/residence/val-pompadour-residence-etudiante-valenton/": [
   48.763716,
   2.44789
+ ],
+ "https://logement.smerra.fr/residence-etudiante/fac-habitat-la-boetie/": [
+  48.918178,
+  2.41695
+ ],
+ "https://logement.smerra.fr/residence-etudiante/logifac-prunais/": [
+  48.83366,
+  2.548358
+ ],
+ "https://logement.smerra.fr/residence-etudiante/fac-habitat-fourmont/": [
+  48.992745,
+  2.158009
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/La%20Rochette/van-gogh": [
+  48.523111,
+  2.667628
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Massy/simone-de-beauvoir": [
+  48.727029,
+  2.258209
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Lieusaint/pyramide": [
+  48.631426,
+  2.557407
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Villeneuve-Saint-Georges/pablo-picasso": [
+  48.733398,
+  2.463925
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/%C3%89vry-Courcouronnes/le-coquibus": [
+  48.619106,
+  2.429462
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Saint-Denis/gainsbourg": [
+  48.962802,
+  2.357108
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Pontoise/edouard-martel": [
+  49.041871,
+  2.089844
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Palaiseau/compas": [
+  48.70896,
+  2.255371
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Lieusaint/colombier": [
+  48.633028,
+  2.554277
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Maisons-Laffitte/belle-isle": [
+  48.945108,
+  2.155882
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Melun/abelard": [
+  48.53305,
+  2.661341
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Saint-Denis/residence-julie-potier": [
+  48.962542,
+  2.359533
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Valenton/residence-du-val-pompadour": [
+  48.763737,
+  2.447508
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Sarcelles/tour-forum": [
+  48.977704,
+  2.375442
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Sarcelles/coloc-kaps-sarcelles": [
+  48.977704,
+  2.375442
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Neuilly-sur-Marne/marie-laurencin": [
+  48.867004,
+  2.547037
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Aubervilliers/maria-zambrano": [
+  48.904,
+  2.389
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Saint-Denis/marie-claire-bourdieu": [
+  48.936,
+  2.372
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Saint-Denis/joseph-turner": [
+  48.936,
+  2.354
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Montigny-le-Bretonneux/daniel-morelon": [
+  48.789,
+  2.034
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Cormeilles-en-Parisis/antares": [
+  48.956,
+  2.197
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Le%20Perreux-sur-Marne/stud-city-paris-le-perreux": [
+  48.850318,
+  2.493984
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/V%C3%A9lizy-Villacoublay/stud-city-velizy": [
+  48.780267,
+  2.213156
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Courbevoie/stud-city-colline-de-l-arche": [
+  48.898253,
+  2.233361
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Bailly-Romainvilliers/stud-city-val-d-europe": [
+  48.851182,
+  2.819368
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Meudon/stud-city-paris-meudon": [
+  48.783204,
+  2.227026
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Romainville/stud-city-freres-lumiere": [
+  48.893544,
+  2.435663
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Vincennes/stud-city-les-academies": [
+  48.845944,
+  2.456637
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Corbeil-Essonnes/residence-corbeil-chantemerle": [
+  48.608671,
+  2.470984
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Noisy-le-Grand/residence-arago": [
+  48.842277,
+  2.567982
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/Courbevoie/la-fabrique": [
+  48.904124,
+  2.260828
+ ],
+ "https://monlogementetudiant.beta.gouv.fr/trouver-un-logement-etudiant/ville/V%C3%A9lizy-Villacoublay/les-aviateurs": [
+  48.780122,
+  2.215094
  ]
 }
