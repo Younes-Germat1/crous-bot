@@ -1,21 +1,30 @@
 name: Crous Paris bot
 
+# GitHub drops most short "every 5 minutes" schedules, so instead each run stays on
+# for ~5h40, checks every 5 minutes, then starts its own replacement.
+# The hourly schedule is only a backup that restarts the chain if it ever stops.
 on:
   schedule:
-    - cron: "*/5 * * * *"    # every 5 minutes (GitHub may run a few minutes late)
-  workflow_dispatch:         # lets you click "Run workflow" to test it
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send the '✅ bot fonctionne' test notification"
+        type: boolean
+        default: true
 
 permissions:
-  contents: write            # needed to save seen.json
+  contents: write            # save seen.json / geocache.json
+  actions: write             # start the next run
 
 concurrency:
   group: crous-bot
-  cancel-in-progress: false
+  cancel-in-progress: false  # a new run waits for the current one instead of killing it
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -26,16 +35,32 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Check Crous
+      - name: Check every 5 minutes
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           MAX_PRICE: "600"
-          TEST_NOTIFY: ${{ github.event_name == 'workflow_dispatch' }}
-        run: python crous_bot.py
-
-      - name: Save what was already sent
+          FIRST_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
         run: |
           git config user.name "crous-bot"
           git config user.email "crous-bot@users.noreply.github.com"
-          git add seen.json geocache.json
-          git diff --cached --quiet || (git commit -m "Update seen offers" && git pull --rebase -q && git push)
+          end=$(( $(date +%s) + 340*60 ))
+          n=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            start=$(date +%s)
+            n=$((n+1))
+            echo "===== check $n at $(date -u +%H:%M) UTC ====="
+            if [ "$n" = 1 ] && [ "$FIRST_TEST" = "true" ]; then export TEST_NOTIFY=true; else export TEST_NOTIFY=false; fi
+            python crous_bot.py || echo "check failed, retrying in 5 minutes"
+            git add seen.json geocache.json
+            if ! git diff --cached --quiet; then
+              git commit -qm "Update seen offers"
+              git pull --rebase -q && git push -q || echo "push failed, will retry next time"
+            fi
+            sleep $(( 300 - ($(date +%s) - start) > 0 ? 300 - ($(date +%s) - start) : 1 ))
+          done
+
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run crous.yml --ref main -f test=false
