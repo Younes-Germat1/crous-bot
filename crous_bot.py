@@ -1,6 +1,6 @@
 """
 Crous Paris bot
-- Checks trouverunlogement.lescrous.fr (Paris), arpej.fr, logement.smerra.fr (Fac-Habitat + Logifac)
+- Checks trouverunlogement.lescrous.fr (all Île-de-France), arpej.fr, logement.smerra.fr (Fac-Habitat + Logifac)
   and monlogementetudiant.beta.gouv.fr (all Île-de-France)
 - Alerts only when a residence becomes available (no repeats when its room count changes)
 - Sorts everything by distance to INSTA (Paris 5) and En Place (Paris 11)
@@ -21,11 +21,11 @@ from bs4 import BeautifulSoup
 
 # ---------- Settings (change these if you want) ----------
 MAX_PRICE = float(os.environ.get("MAX_PRICE", "600"))
-# Paris map area (west_south_east_north)
+# Crous search area: all of Ile-de-France (west_north_east_south)
 SEARCH_URL = os.environ.get(
     "SEARCH_URL",
     "https://trouverunlogement.lescrous.fr/tools/48/search"
-    "?bounds=2.224122_48.902156_2.4697602_48.8155755",
+    "?bounds=1.4462_49.2415_3.5592_48.1203",
 )
 MLE_URL = os.environ.get(
     "MLE_URL",
@@ -363,7 +363,7 @@ def send_list(offers, seen):
         d = o.get("dist") or {}
         f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
         place = o.get("city") or o.get("address", "")
-        flag = "🚨 " if (is_paris(place) or o["site"] == "Crous") else ""
+        flag = "🚨 " if (is_paris(place)) else ""
         price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
         item = (
             f"{i}. {flag}{o['name']} ({place}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}\n"
@@ -415,7 +415,7 @@ def main():
     available = []  # everything available now
     counts = {}
 
-    # ---- Site 1: Crous (Paris) ----
+    # ---- Site 1: Crous (Ile-de-France) ----
     try:
         offers, total = fetch_all()
     except Exception as e:  # site down or blocked
@@ -486,7 +486,7 @@ def main():
             f"{o['name']} – {place}\n{o['price_text']} / mois\n{dispo}{details}"
             f"{dist_line(o)}\nSite : {o['site']}\nTouche cette notification pour voir et réserver vite !"
         )
-        if is_paris(place) or o["site"] == "Crous":
+        if is_paris(place):
             notify(f"🚨 PARIS – {o['site']} – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
         else:
             notify(f"🏠 {o['site']} – {place} – {o['price_text']}", msg, o["url"], priority=3)
