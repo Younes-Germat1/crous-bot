@@ -96,6 +96,7 @@ def fetch_all():
         url = SEARCH_URL + (f"{sep}page={page}" if page > 1 else "")
         r = requests.get(url, headers=HEADERS, timeout=30)
         r.raise_for_status()
+        r.encoding = "utf-8"  # the Crous site doesn't declare it -> accents/€ came out garbled
         offers, page_total = parse_page(r.text)
         total = max(total, page_total)
         if not offers:
