@@ -32,7 +32,7 @@
   "arpej|pierrefitte-sur-seine|1": "Julie Potier",
   "mle|3825|2": "Erwin Guldner",
   "arpej|le-rodrigue-residence-etudiante-montreuil|1": "Le Rodrigue",
-  "_list_signature": "v3|arpej|alexandre-manceau-residence-etudiante-palaiseau|arpej|alfred-sisley-residence-etudiante-le-port-marly|arpej|claudie-haignere-palaiseau|arpej|etudiant-cergy|arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine|arpej|residence-etudiante-henri-langlois-bois-darcy|arpej|residence-etudiante-poseidon-cergy-pontoise|arpej|val-pompadour-residence-etudiante-valenton|arpej|volti-residence-etudiante-cachan|crous|2542|crous|3006|fac-habitat|3084|fac-habitat|966|monlogementetudiant|2016|monlogementetudiant|2091|monlogementetudiant|2171|monlogementetudiant|2179|monlogementetudiant|2184|monlogementetudiant|2190|monlogementetudiant|2195|monlogementetudiant|2196|monlogementetudiant|2761|monlogementetudiant|2762|monlogementetudiant|3738|monlogementetudiant|3803|monlogementetudiant|3810|monlogementetudiant|3817|monlogementetudiant|3821|monlogementetudiant|3825|monlogementetudiant|3836|monlogementetudiant|3869|monlogementetudiant|3872|monlogementetudiant|3883|monlogementetudiant|3889|monlogementetudiant|3890|monlogementetudiant|3904|monlogementetudiant|3955|monlogementetudiant|3957|monlogementetudiant|4111|monlogementetudiant|4337|monlogementetudiant|4338|monlogementetudiant|4340|monlogementetudiant|4341|monlogementetudiant|4342|monlogementetudiant|4348|monlogementetudiant|4350",
+  "_list_signature": "v3|arpej|alexandre-manceau-residence-etudiante-palaiseau|arpej|alfred-sisley-residence-etudiante-le-port-marly|arpej|claudie-haignere-palaiseau|arpej|etudiant-cergy|arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine|arpej|residence-etudiante-henri-langlois-bois-darcy|arpej|residence-etudiante-poseidon-cergy-pontoise|arpej|val-pompadour-residence-etudiante-valenton|arpej|volti-residence-etudiante-cachan|crous|2542|crous|3006|fac-habitat|3084|fac-habitat|966|monlogementetudiant|2016|monlogementetudiant|2091|monlogementetudiant|2171|monlogementetudiant|2179|monlogementetudiant|2184|monlogementetudiant|2190|monlogementetudiant|2195|monlogementetudiant|2196|monlogementetudiant|2761|monlogementetudiant|2762|monlogementetudiant|3738|monlogementetudiant|3803|monlogementetudiant|3810|monlogementetudiant|3812|monlogementetudiant|3817|monlogementetudiant|3821|monlogementetudiant|3825|monlogementetudiant|3836|monlogementetudiant|3869|monlogementetudiant|3872|monlogementetudiant|3883|monlogementetudiant|3889|monlogementetudiant|3890|monlogementetudiant|3904|monlogementetudiant|3955|monlogementetudiant|3957|monlogementetudiant|4111|monlogementetudiant|4337|monlogementetudiant|4338|monlogementetudiant|4340|monlogementetudiant|4341|monlogementetudiant|4342|monlogementetudiant|4348|monlogementetudiant|4350",
   "mle|3812|2": "Carmagnole",
   "mle|3884|1": "Pablo Picasso",
   "arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine|1": "Neuilly-Roule",
@@ -84,7 +84,8 @@
     "arpej|val-pompadour-residence-etudiante-valenton": 1796979883.6612787,
     "arpej|residence-etudiante-george-sand-saint-denis": 1796981685.5400026,
     "crous|2555": 1796981986.1916356,
-    "crous|1716": 1796993685.538851
+    "crous|1716": 1796993685.538851,
+    "monlogementetudiant|3812": 1796997896.722088
   },
   "_prev_available": [
     "arpej|alexandre-manceau-residence-etudiante-palaiseau",
@@ -113,6 +114,7 @@
     "monlogementetudiant|3738",
     "monlogementetudiant|3803",
     "monlogementetudiant|3810",
+    "monlogementetudiant|3812",
     "monlogementetudiant|3817",
     "monlogementetudiant|3821",
     "monlogementetudiant|3825",
