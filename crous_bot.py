@@ -2,9 +2,10 @@
 Crous Paris bot
 - Checks trouverunlogement.lescrous.fr (all Île-de-France), arpej.fr, logement.smerra.fr (Fac-Habitat + Logifac)
   and monlogementetudiant.beta.gouv.fr (all Île-de-France)
-- Alerts only when a residence becomes available (no repeats when its room count changes)
+- Recognises the same residence across sites (name + location) and alerts once per residence;
+  again only if it was gone for more than 7 days
 - Sorts everything by distance to INSTA (Paris 5) and En Place (Paris 11)
-- Sends the full list, nearest first, as one ntfy notification when it changes
+- Sends one recap list a day (8:00 Paris time), nearest first, new ones marked 🆕
 - Keeps only offers at or below MAX_PRICE
 - Sends a phone notification with ntfy for every NEW offer
 - Remembers what it already sent in seen.json
@@ -338,6 +339,7 @@ def coords_for(o, cache):
 def add_distances(offers, cache):
     for o in offers:
         pt = coords_for(o, cache)
+        o["pt"] = pt
         o["dist"] = {n: km(pt, p) for n, p in PLACES.items()} if pt else None
         o["score"] = sum(o["dist"].values()) if o["dist"] else 9999
 
@@ -348,45 +350,13 @@ def dist_line(o):
     return "📍 " + " · ".join(f"{n} {d:.1f} km".replace(".", ",") for n, d in o["dist"].items())
 
 
-def send_list(offers, seen):
-    """One ntfy notification with everything available, nearest to INSTA + En Place first,
-    each with its link. Sent only when the list changes."""
-    ranked = sorted(offers, key=lambda x: x["score"])
-    signature = "v3|" + "|".join(sorted(o["key"] for o in ranked))
-    if signature == seen.get("_list_signature"):
-        return
-    seen["_list_signature"] = signature
-    if not ranked:
-        return
-    footer = "\n\nDistances à vol d'oiseau vers INSTA (Paris 5) et En Place (Paris 11)."
-    lines = []
-    for i, o in enumerate(ranked, 1):
-        d = o.get("dist") or {}
-        f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
-        place = o.get("city") or o.get("address", "")
-        flag = "🚨 " if (is_paris(place)) else ""
-        price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
-        item = (
-            f"{i}. {flag}{o['name']} ({place}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}\n"
-            f"👉 {o['url']}"
-        )
-        # ntfy messages must stay under 4096 bytes
-        if len(("\n\n".join(lines + [item]) + footer).encode()) > 3900:
-            lines.append(f"… et {len(ranked) - i + 1} autre(s) plus loin")
-            break
-        lines.append(item)
-    # Buttons to open the 3 nearest directly
-    actions = [
-        {"action": "view", "label": f"{n}. {o['name']}"[:40], "url": o["url"], "clear": False}
-        for n, o in enumerate(ranked[:3], 1)
-    ]
-    notify(
-        f"📋 {len(ranked)} logement(s) dispo – du plus proche au plus loin",
-        "\n\n".join(lines) + footer,
-        priority=3,
-        tags="clipboard",
-        actions=actions,
-    )
+# ---------- One identity per residence, whatever site lists it ----------
+SOURCE_ORDER = {"Crous": 0, "ARPEJ": 1, "Fac-Habitat": 2, "MonLogementEtudiant": 3}
+REALERT_DAYS = 7      # alert again for the same residence only if it was gone this long
+DIGEST_HOUR = 8       # the daily recap list is sent once a day from this hour (Paris time)
+SAME_PLACE_KM = 1.5   # two listings with matching names closer than this = same residence
+STOP_WORDS = {"fac", "habitat", "logifac", "residence", "residences", "etudiante", "etudiantes",
+              "etudiant", "etudiants", "universitaire", "du", "de", "la", "le", "les", "des", "d", "l"}
 
 
 def _norm(t):
@@ -396,25 +366,118 @@ def _norm(t):
     return re.sub(r"[^a-z0-9]+", " ", t).strip()
 
 
-def same_key(o):
-    """Same residence listed on two sites (e.g. Fac-Habitat + MonLogementEtudiant + ARPEJ)."""
-    name = _norm(re.sub(r"(?i)fac-habitat|logifac|r[ée]sidence|\(.*?\)", " ", o["name"]))
-    place = o.get("city") or o.get("address", "")
-    city = _norm(re.sub(r"\(.*?\)|\d+", " ", place.split(",")[-1]))
-    city = re.sub(r"\s+sur\s+seine$", "", city)  # "saint ouen sur seine" == "saint ouen"
-    return f"{name}|{city}"
+def name_tokens(name):
+    words = _norm(re.sub(r"\(.*?\)", " ", name or "")).split()
+    kept = {w for w in words if w not in STOP_WORDS}
+    return kept or set(words)
 
 
-SOURCE_ORDER = {"Crous": 0, "ARPEJ": 1, "Fac-Habitat": 2, "MonLogementEtudiant": 3}
-REALERT_HOURS = 12  # don't alert again for the same residence within this time
+def names_match(a, b):
+    """'Val Pompadour' ~ 'Résidence du Val Pompadour', 'Picasso' ~ 'Pablo Picasso'."""
+    small, big = (a, b) if len(a) <= len(b) else (b, a)
+    return bool(small) and small <= big and any(len(w) >= 4 for w in small)
+
+
+def city_tokens(o):
+    place = re.sub(r"\(.*?\)", " ", o.get("city") or o.get("address", ""))
+    if "," in place:
+        place = place.split(",")[-1]
+    m = re.search(r"\d{5}\s+(.+)$", place)  # Crous: "2 rue X 91400 Orsay"
+    if m:
+        place = m.group(1)
+    return {w for w in _norm(re.sub(r"\d+", " ", place)).split() if len(w) >= 4}
+
+
+def find_residence(o, reg):
+    """Registry id of this residence (matching name AND same place), or None."""
+    toks, cities, fallback = name_tokens(o["name"]), city_tokens(o), None
+    for rid, r in reg.items():
+        if not any(names_match(toks, name_tokens(n)) for n in r["n"]):
+            continue
+        if o.get("pt") and r.get("p"):
+            if km(o["pt"], r["p"]) <= SAME_PLACE_KM:
+                return rid
+        elif cities & set(r.get("c", [])):
+            fallback = rid
+    return fallback
+
+
+def register(o, reg):
+    rid = find_residence(o, reg)
+    if rid is None:
+        rid = o["key"]
+        while rid in reg:
+            rid += "+"
+        reg[rid] = {"n": [], "p": None, "c": sorted(city_tokens(o)), "s": 0, "a": 0}
+    r = reg[rid]
+    if o["name"] not in r["n"] and len(r["n"]) < 5:
+        r["n"].append(o["name"])
+    if not r.get("p") and o.get("pt"):
+        r["p"] = [round(o["pt"][0], 5), round(o["pt"][1], 5)]
+    return rid
+
+
+def paris_now():
+    from datetime import datetime, timedelta, timezone
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Europe/Paris"))
+    except Exception:
+        return datetime.now(timezone(timedelta(hours=1)))
+
+
+def send_digest(offers, reg, seen, now, failed, force=False):
+    """Once a day (from DIGEST_HOUR, Paris time): everything available, nearest first, with links.
+    🆕 marks residences that showed up in the last 24 hours."""
+    today = paris_now()
+    day = today.strftime("%Y-%m-%d")
+    if not force:
+        if seen.get("_list_day") == day or today.hour < DIGEST_HOUR:
+            return
+        if failed and today.hour < DIGEST_HOUR + 2:
+            return  # a site didn't answer: wait a little so the recap is complete
+    seen["_list_day"] = day
+    ranked = sorted(offers, key=lambda x: x["score"])
+    if not ranked:
+        notify(f"📋 Récap du {today:%d/%m}", f"Aucun logement dispo à {MAX_PRICE:.0f} € ou moins pour l'instant. "
+               "Le bot continue de vérifier toutes les 5 minutes.", priority=2, tags="clipboard")
+        return
+    footer = ("\n\n🆕 = nouveau depuis hier · 🚨 = Paris. Distances à vol d'oiseau vers INSTA (Paris 5) "
+              "et En Place (Paris 11). Les nouveaux logements arrivent aussi en alerte dès qu'ils apparaissent.")
+    lines = []
+    for i, o in enumerate(ranked, 1):
+        d = o.get("dist") or {}
+        f = lambda n: f"{d[n]:.1f}".replace(".", ",") if n in d else "?"
+        place = o.get("city") or o.get("address", "")
+        flag = ("🆕 " if now - reg[o["rid"]].get("a", 0) < 86400 else "") + ("🚨 " if is_paris(place) else "")
+        price = re.sub(r"(?i)^(à partir de|dès)\s*", "", o["price_text"])
+        item = (
+            f"{i}. {flag}{o['name']} ({place}) – {price} – INSTA {f('INSTA')} km · En Place {f('En Place')} km – {o['site']}\n"
+            f"👉 {o['url']}"
+        )
+        if len(("\n\n".join(lines + [item]) + footer).encode()) > 3900:  # ntfy limit: 4096 bytes
+            lines.append(f"… et {len(ranked) - i + 1} autre(s) plus loin")
+            break
+        lines.append(item)
+    actions = [
+        {"action": "view", "label": f"{n}. {o['name']}"[:40], "url": o["url"], "clear": False}
+        for n, o in enumerate(ranked[:3], 1)
+    ]
+    new_count = sum(1 for o in ranked if now - reg[o["rid"]].get("a", 0) < 86400)
+    notify(
+        f"📋 Récap du {today:%d/%m} – {len(ranked)} logement(s) dispo" + (f", dont {new_count} 🆕" if new_count else ""),
+        "\n\n".join(lines) + footer,
+        priority=3,
+        tags="clipboard",
+        actions=actions,
+    )
 
 
 def main():
     import time
     seen = json.loads(SEEN_FILE.read_text()) if SEEN_FILE.exists() else {}
     cache = json.loads(GEO_FILE.read_text()) if GEO_FILE.exists() else {}
-    available = []  # everything available now
-    counts = {}
+    available, counts, failed = [], {}, []
 
     # ---- Site 1: Crous (Ile-de-France) ----
     try:
@@ -422,6 +485,7 @@ def main():
     except Exception as e:  # site down or blocked
         print("Crous error:", e)
         offers, total = [], 0
+        failed.append("Crous")
     print(f"Crous: site says {total} housing(s); parsed {len(offers)} card(s).")
     if total > 0 and not offers:
         if not seen.get("_layout_warning_sent"):
@@ -433,10 +497,13 @@ def main():
             seen["_layout_warning_sent"] = True
     else:
         seen.pop("_layout_warning_sent", None)
-    counts["Crous"] = total
+    counts["Crous"] = len(offers)
     for o in offers:
         if o["price"] is not None and o["price"] <= MAX_PRICE:
-            o["site"], o["key"] = "Crous", f"crous|{o['id']}"
+            o["site"], o["key"], o["available"] = "Crous", f"crous|{o['id']}", 1
+            m = re.search(r"(\d{5})\s+([^,\d]+?)(?:\s+c[ée]dex)?$", o["address"], re.I)
+            if m:  # "2 rue X 91400 ORSAY" -> "Orsay (91400)"
+                o["city"] = f"{m.group(2).strip().title()} ({m.group(1)})"
             available.append(o)
 
     # ---- Other sites ----
@@ -452,32 +519,40 @@ def main():
                 available.append(o)
         except Exception as e:
             counts[site] = "erreur"
+            failed.append(site)
             print(f"{site} error:", e)
 
     add("ARPEJ", fetch_arpej, keep=lambda o: not (ARPEJ_SKIP_JEUNES_ACTIFS and "jeunes actifs" in o["name"].lower()))
     add("Fac-Habitat", fetch_fac)
     add("MonLogementEtudiant", fetch_mle)
 
-    # Same residence on two sites -> keep one (Crous, ARPEJ, Fac-Habitat before MonLogementEtudiant)
-    uniq = {}
-    for o in sorted(available, key=lambda x: SOURCE_ORDER.get(x["site"], 9)):
-        uniq.setdefault(same_key(o), o)
-    available = list(uniq.values())
-
     add_distances(available, cache)
 
-    # ---- Alerts: only when a residence BECOMES available (not when its room count changes) ----
+    # ---- One entry per residence, whichever sites list it ----
     now = time.time()
-    first_run = "_prev_available" not in seen
-    prev = set(seen.get("_prev_available", []))
-    last = seen.setdefault("_last_alert", {})
+    migrating = "_registry" not in seen
+    reg = seen.setdefault("_registry", {})
+    # Bot itself was stopped for more than a day -> don't flood: treat what's there now as already known
+    last_run = seen.get("_last_run", 0)
+    if last_run and now - last_run > 86400:
+        migrating = True
+    if now - last_run > 3 * 3600:  # coarse timestamp: fewer saves to GitHub
+        seen["_last_run"] = now
+    residences = {}
+    for o in sorted(available, key=lambda x: SOURCE_ORDER.get(x["site"], 9)):
+        o["rid"] = register(o, reg)
+        residences.setdefault(o["rid"], o)  # keep the preferred site's listing
+    current = list(residences.values())
+
+    # ---- Alerts: only for residences not seen available in the last REALERT_DAYS days ----
     new = []
-    for o in available:
-        if o["key"] in prev or first_run:
-            continue
-        if now - last.get(o["key"], 0) < REALERT_HOURS * 3600:
-            continue
-        new.append(o)
+    for rid, o in residences.items():
+        r = reg[rid]
+        if not migrating and now - r.get("s", 0) > REALERT_DAYS * 86400:
+            new.append(o)
+            r["a"] = now
+        if now - r.get("s", 0) > 3 * 3600:  # coarse timestamp: fewer saves to GitHub
+            r["s"] = now
     # ntfy shows the newest on top -> send the farthest first so the nearest ends up on top
     for o in sorted(new, key=lambda x: x["score"], reverse=True):
         place = o.get("city") or o.get("address", "")
@@ -491,30 +566,32 @@ def main():
             notify(f"🚨 PARIS – {o['site']} – {o['name']} – {o['price_text']}", msg, o["url"], priority=5)
         else:
             notify(f"🏠 {o['site']} – {place} – {o['price_text']}", msg, o["url"], priority=3)
-        last[o["key"]] = now
         print("NEW:", o["site"], o["name"], place, o["price_text"], dist_line(o), o["url"])
     if not new:
-        print("Nothing newly available.")
-    # forget old alert times (> 7 days)
-    for k in [k for k, t in last.items() if now - t > 7 * 86400]:
-        del last[k]
-    seen["_prev_available"] = sorted(o["key"] for o in available)
+        print("Nothing new." + (" (first run of this version: everything current marked as already known)" if migrating else ""))
 
-    send_list(available, seen)
+    # ---- Daily recap list ----
+    test = os.environ.get("TEST_NOTIFY") == "true"
+    send_digest(current, reg, seen, now, failed, force=test)
 
     # Manual test run -> always send a "bot OK" notification
-    if os.environ.get("TEST_NOTIFY") == "true":
-        best = sorted(available, key=lambda x: x["score"])[:1]
+    if test:
+        best = sorted(current, key=lambda x: x["score"])[:1]
         top = f" Le plus proche : {best[0]['name']} ({dist_line(best[0])[2:]})." if best else ""
         sites = " · ".join(f"{k} : {v}" for k, v in counts.items())
         notify(
             "✅ Crous bot fonctionne",
-            f"Lu : {sites}. {len(available)} résidence(s) dispo à {MAX_PRICE:.0f} € ou moins.{top} "
-            "Tu recevras une alerte dès qu'une nouvelle se libère.",
+            f"Lu : {sites}. {len(current)} résidence(s) dispo à {MAX_PRICE:.0f} € ou moins.{top} "
+            "Tu recevras une alerte dès qu'une nouvelle se libère, et un récap chaque matin.",
             SEARCH_URL, priority=3, tags="white_check_mark",
         )
 
-    SEEN_FILE.write_text(json.dumps(seen, ensure_ascii=False, indent=2))
+    # ---- Tidy up the saved state ----
+    for k in [k for k in seen if not k.startswith("_")] + ["_prev_available", "_last_alert", "_list_signature"]:
+        seen.pop(k, None)
+    for rid in [rid for rid, r in reg.items() if now - r.get("s", 0) > 60 * 86400]:
+        del reg[rid]
+    SEEN_FILE.write_text(json.dumps(seen, ensure_ascii=False, indent=1))
     GEO_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=1))
 
 
