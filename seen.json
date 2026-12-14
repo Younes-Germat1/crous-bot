@@ -1,151 +1,688 @@
 {
-  "mle|3840|2": "Julie Victoire Daubié",
-  "mle|2104|1": "Résidence Volti",
-  "mle|2042|1": "Résidence Frida Kahlo",
-  "mle|2035|1": "Résidence Du Parc",
-  "mle|3879|2": "Maximilien Perret",
-  "mle|2016|1": "Résidence Alpha",
-  "mle|3840|4": "Julie Victoire Daubié",
-  "mle|3824|1": "Emergence",
-  "mle|3812|1": "Carmagnole",
-  "arpej|alpha-residence-etudiante-aubervilliers|1": "Alpha",
-  "arpej|residence-etudiante-henri-langlois-bois-darcy|2": "Henri Langlois",
-  "arpej|volti-residence-etudiante-cachan|1": "Volti",
-  "arpej|etudiant-cergy|1": "Paul Cézanne",
-  "arpej|jean-zayresidence-etudiante-cesson|13": "Jean Zay (partie Pour Etudiants)",
-  "arpej|residence-etudiante-ampere-champs-sur-marne|1": "Ampère",
-  "arpej|saint-exupery-residence-jeunes-actifs-evry-courcouronnes|2": "Saint-Exupéry",
-  "arpej|frida-kahlo-residence-etudiante-montreuil|1": "Frida Kahlo",
-  "arpej|edgar-faure-residence-etudiante-palaiseau|1": "Edgar Faure",
-  "arpej|residence-etudiante-paris-poissonnier|1": "Danielle Casanova",
-  "mle|2032|1": "Résidence Danielle Casanova",
-  "mle|3836|1": "Hortense Wild",
-  "mle|3825|1": "Erwin Guldner",
-  "arpej|omega-residence-etudiante-aubervilliers|1": "Oméga",
-  "arpej|etudiant-bezons|1": "Guy de Maupassant",
-  "arpej|residence-etudiante-henri-langlois-bois-darcy|1": "Henri Langlois",
-  "arpej|jacques-henri-lartigue-residence-etudiante-courbevoie|1": "Jacques-Henri Lartigue",
-  "arpej|residence-etudiante-george-sand-eaubonne|2": "George Sand",
-  "arpej|simone-veil-residence-etudiante-neuilly-plaisance|1": "Simone Veil",
-  "mle|3889|1": "Pierre Ringenbach",
-  "mle|3879|3": "Maximilien Perret",
-  "arpej|pierrefitte-sur-seine|1": "Julie Potier",
-  "mle|3825|2": "Erwin Guldner",
-  "arpej|le-rodrigue-residence-etudiante-montreuil|1": "Le Rodrigue",
-  "_list_signature": "v3|arpej|alexandre-manceau-residence-etudiante-palaiseau|arpej|alfred-sisley-residence-etudiante-le-port-marly|arpej|claudie-haignere-palaiseau|arpej|etudiant-cergy|arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine|arpej|residence-etudiante-poseidon-cergy-pontoise|arpej|volti-residence-etudiante-cachan|crous|2542|crous|3006|fac-habitat|3084|fac-habitat|742|fac-habitat|966|monlogementetudiant|2091|monlogementetudiant|2171|monlogementetudiant|2179|monlogementetudiant|2184|monlogementetudiant|2190|monlogementetudiant|2195|monlogementetudiant|2196|monlogementetudiant|2761|monlogementetudiant|2762|monlogementetudiant|3738|monlogementetudiant|3803|monlogementetudiant|3810|monlogementetudiant|3811|monlogementetudiant|3817|monlogementetudiant|3821|monlogementetudiant|3823|monlogementetudiant|3825|monlogementetudiant|3836|monlogementetudiant|3841|monlogementetudiant|3869|monlogementetudiant|3872|monlogementetudiant|3883|monlogementetudiant|3889|monlogementetudiant|3890|monlogementetudiant|3900|monlogementetudiant|3904|monlogementetudiant|3955|monlogementetudiant|3957|monlogementetudiant|4111|monlogementetudiant|4337|monlogementetudiant|4338|monlogementetudiant|4340|monlogementetudiant|4341|monlogementetudiant|4342|monlogementetudiant|4348|monlogementetudiant|4350",
-  "mle|3812|2": "Carmagnole",
-  "mle|3884|1": "Pablo Picasso",
-  "arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine|1": "Neuilly-Roule",
-  "mle|3840|3": "Julie Victoire Daubié",
-  "arpej|claudie-haignere-palaiseau|6": "Claudie Haigneré – Palaiseau",
-  "arpej|residence-etudiante-suresnes|2": "Charles Frederick Worth",
-  "arpej|jean-francois-deniau-residence-etudiante-noisy-le-sec|1": "Jean-François Deniau",
-  "arpej|val-pompadour-residence-etudiante-valenton|1": "Val Pompadour",
-  "arpej|etudiante-pierre-vidal-naquet-saint-denis|2": "Pierre Vidal-Naquet",
-  "mle|3846|2": "la Boétie",
-  "mle|3891|1": "Quai de la Loire",
-  "_last_alert": {
-    "monlogementetudiant|3872": 1796642407.463614,
-    "arpej|alfred-sisley-residence-etudiante-le-port-marly": 1797214639.6932278,
-    "arpej|etudiant-bezons": 1796642407.463614,
-    "monlogementetudiant|2089": 1796642407.463614,
-    "monlogementetudiant|2030": 1796642407.463614,
-    "arpej|residence-etudiante-poseidon-cergy-pontoise": 1797214639.6932278,
-    "monlogementetudiant|3863": 1796690344.542445,
-    "monlogementetudiant|2054": 1796690344.542445,
-    "monlogementetudiant|3836": 1797084352.3880498,
-    "arpej|les-bords-de-seine-residence-etudiante-alfortville": 1796690344.542445,
-    "monlogementetudiant|2042": 1796690344.542445,
-    "monlogementetudiant|2091": 1796954662.2108548,
-    "monlogementetudiant|3823": 1797238962.154089,
-    "monlogementetudiant|3821": 1797060937.3673377,
-    "arpej|andre-devambez-residence-etudiante-neuilly-plaisance": 1796728688.304714,
-    "monlogementetudiant|3869": 1797185228.1146855,
-    "monlogementetudiant|2064": 1796768989.2922795,
-    "monlogementetudiant|3891": 1796768989.2922795,
-    "monlogementetudiant|3884": 1796987084.4194224,
-    "crous|3006": 1797037523.7671213,
-    "crous|2704": 1796912356.3303018,
-    "crous|2542": 1797037523.7671213,
-    "arpej|alexandre-manceau-residence-etudiante-palaiseau": 1797214639.6932278,
-    "monlogementetudiant|2222": 1797214369.4314895,
-    "monlogementetudiant|2048": 1797006297.788226,
-    "monlogementetudiant|2014": 1797214369.4314895,
-    "monlogementetudiant|4192": 1797214369.4314895,
-    "monlogementetudiant|2104": 1797214369.4314895,
-    "monlogementetudiant|2077": 1797214369.4314895,
-    "monlogementetudiant|2016": 1796977184.2030952,
-    "arpej|etudiant-cergy": 1797214639.6932278,
-    "arpej|residence-etudiante-henri-langlois-bois-darcy": 1796919835.9422436,
-    "arpej|claudie-haignere-palaiseau": 1797214639.6932278,
-    "arpej|volti-residence-etudiante-cachan": 1797214639.6932278,
-    "arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine": 1797214639.6932278,
-    "arpej|alpha-residence-etudiante-aubervilliers": 1796919835.9422436,
-    "arpej|val-pompadour-residence-etudiante-valenton": 1796979883.6612787,
-    "arpej|residence-etudiante-george-sand-saint-denis": 1796981685.5400026,
-    "crous|2555": 1796981986.1916356,
-    "crous|1716": 1796993685.538851,
-    "monlogementetudiant|3812": 1797053123.418434,
-    "fac-habitat|742": 1797033911.5733492,
-    "monlogementetudiant|4348": 1797041122.5243092,
-    "monlogementetudiant|3829": 1797053123.418434,
-    "fac-habitat|3084": 1797053423.7646832,
-    "fac-habitat|966": 1797053423.7646832,
-    "monlogementetudiant|3904": 1797178028.559657,
-    "monlogementetudiant|2012": 1797214369.4314895,
-    "crous|816": 1797237761.4572358,
-    "monlogementetudiant|3811": 1797238962.154089,
-    "monlogementetudiant|3841": 1797238962.154089,
-    "monlogementetudiant|3900": 1797239270.8493419
+ "_registry": {
+  "crous|2542": {
+   "n": [
+    "Saclay-Eileen Gray"
+   ],
+   "p": [
+    48.70861,
+    2.17273
+   ],
+   "c": [
+    "orsay"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
   },
-  "_prev_available": [
-    "arpej|alexandre-manceau-residence-etudiante-palaiseau",
-    "arpej|alfred-sisley-residence-etudiante-le-port-marly",
-    "arpej|claudie-haignere-palaiseau",
-    "arpej|etudiant-cergy",
-    "arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine",
-    "arpej|residence-etudiante-poseidon-cergy-pontoise",
-    "arpej|volti-residence-etudiante-cachan",
-    "crous|2542",
-    "crous|3006",
-    "fac-habitat|3084",
-    "fac-habitat|742",
-    "fac-habitat|966",
-    "monlogementetudiant|2091",
-    "monlogementetudiant|2171",
-    "monlogementetudiant|2179",
-    "monlogementetudiant|2184",
-    "monlogementetudiant|2190",
-    "monlogementetudiant|2195",
-    "monlogementetudiant|2196",
-    "monlogementetudiant|2761",
-    "monlogementetudiant|2762",
-    "monlogementetudiant|3738",
-    "monlogementetudiant|3803",
-    "monlogementetudiant|3810",
-    "monlogementetudiant|3811",
-    "monlogementetudiant|3817",
-    "monlogementetudiant|3821",
-    "monlogementetudiant|3823",
-    "monlogementetudiant|3825",
-    "monlogementetudiant|3836",
-    "monlogementetudiant|3841",
-    "monlogementetudiant|3869",
-    "monlogementetudiant|3872",
-    "monlogementetudiant|3883",
-    "monlogementetudiant|3889",
-    "monlogementetudiant|3890",
-    "monlogementetudiant|3900",
-    "monlogementetudiant|3904",
-    "monlogementetudiant|3955",
-    "monlogementetudiant|3957",
-    "monlogementetudiant|4111",
-    "monlogementetudiant|4337",
-    "monlogementetudiant|4338",
-    "monlogementetudiant|4340",
-    "monlogementetudiant|4341",
-    "monlogementetudiant|4342",
-    "monlogementetudiant|4348",
-    "monlogementetudiant|4350"
-  ]
+  "crous|3006": {
+   "n": [
+    "Orsay-Georges Charpak"
+   ],
+   "p": [
+    48.85973,
+    2.31488
+   ],
+   "c": [
+    "orsay"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|volti-residence-etudiante-cachan": {
+   "n": [
+    "Volti"
+   ],
+   "p": [
+    48.78761,
+    2.33035
+   ],
+   "c": [
+    "cachan"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|etudiant-cergy": {
+   "n": [
+    "Paul Cézanne"
+   ],
+   "p": [
+    49.0418,
+    2.07127
+   ],
+   "c": [
+    "cergy"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|residence-etudiante-poseidon-cergy-pontoise": {
+   "n": [
+    "Poséidon"
+   ],
+   "p": [
+    49.04373,
+    2.07073
+   ],
+   "c": [
+    "cergy",
+    "pontoise"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|alfred-sisley-residence-etudiante-le-port-marly": {
+   "n": [
+    "Alfred Sisley"
+   ],
+   "p": [
+    48.88404,
+    2.10527
+   ],
+   "c": [
+    "marly",
+    "port"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|neuilly-roule-residence-etudiante-neuilly-sur-seine": {
+   "n": [
+    "Neuilly-Roule"
+   ],
+   "p": [
+    48.88199,
+    2.27881
+   ],
+   "c": [
+    "neuilly",
+    "seine"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|alexandre-manceau-residence-etudiante-palaiseau": {
+   "n": [
+    "Alexandre Manceau  (partie Pour Etudiants)",
+    "Alexandre Manceau (Partie pour Etudiants)"
+   ],
+   "p": [
+    48.71311,
+    2.20191
+   ],
+   "c": [
+    "palaiseau"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "arpej|claudie-haignere-palaiseau": {
+   "n": [
+    "Claudie Haigneré"
+   ],
+   "p": [
+    48.71218,
+    2.20366
+   ],
+   "c": [
+    "palaiseau"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "fac-habitat|742": {
+   "n": [
+    "Fac-Habitat Carmagnole",
+    "Carmagnole"
+   ],
+   "p": [
+    48.92287,
+    2.3826
+   ],
+   "c": [
+    "courneuve"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "fac-habitat|966": {
+   "n": [
+    "Logifac Prunais"
+   ],
+   "p": [
+    48.83366,
+    2.54836
+   ],
+   "c": [
+    "marne",
+    "villiers"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "fac-habitat|3084": {
+   "n": [
+    "Fac-Habitat Fourmont",
+    "Fourmont"
+   ],
+   "p": [
+    48.99274,
+    2.15801
+   ],
+   "c": [
+    "herblay",
+    "seine"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3904": {
+   "n": [
+    "Van Gogh"
+   ],
+   "p": [
+    48.52311,
+    2.66763
+   ],
+   "c": [
+    "rochette"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3900": {
+   "n": [
+    "Thibaud de Champagne"
+   ],
+   "p": [
+    48.95424,
+    2.87982
+   ],
+   "c": [
+    "meaux"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3890": {
+   "n": [
+    "Pyramide"
+   ],
+   "p": [
+    48.63143,
+    2.55741
+   ],
+   "c": [
+    "lieusaint"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3889": {
+   "n": [
+    "Pierre Ringenbach"
+   ],
+   "p": [
+    48.78115,
+    2.29933
+   ],
+   "c": [
+    "sceaux"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3883": {
+   "n": [
+    "Pablo Picasso"
+   ],
+   "p": [
+    48.7334,
+    2.46393
+   ],
+   "c": [
+    "georges",
+    "saint",
+    "villeneuve"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3872": {
+   "n": [
+    "Madeleine Guitty"
+   ],
+   "p": [
+    48.61389,
+    2.47967
+   ],
+   "c": [
+    "corbeil",
+    "essonnes"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3869": {
+   "n": [
+    "Léo Ferre"
+   ],
+   "p": [
+    48.74482,
+    2.40929
+   ],
+   "c": [
+    "orly"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3841": {
+   "n": [
+    "l'Alchimiste"
+   ],
+   "p": [
+    49.03217,
+    2.08876
+   ],
+   "c": [
+    "pontoise"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3836": {
+   "n": [
+    "Hortense Wild"
+   ],
+   "p": [
+    48.80369,
+    2.28796
+   ],
+   "c": [
+    "chatillon"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3825": {
+   "n": [
+    "Erwin Guldner"
+   ],
+   "p": [
+    48.78153,
+    2.28125
+   ],
+   "c": [
+    "sceaux"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3823": {
+   "n": [
+    "Edouard Martel"
+   ],
+   "p": [
+    49.04187,
+    2.08984
+   ],
+   "c": [
+    "pontoise"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3821": {
+   "n": [
+    "Ecrivains"
+   ],
+   "p": [
+    48.9135,
+    2.17748
+   ],
+   "c": [
+    "carrieres",
+    "seine"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3817": {
+   "n": [
+    "Colombier"
+   ],
+   "p": [
+    48.63303,
+    2.55428
+   ],
+   "c": [
+    "lieusaint"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3811": {
+   "n": [
+    "Bon Temps"
+   ],
+   "p": [
+    48.52488,
+    2.65413
+   ],
+   "c": [
+    "melun"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3810": {
+   "n": [
+    "Belle Isle"
+   ],
+   "p": [
+    48.94511,
+    2.15588
+   ],
+   "c": [
+    "laffitte",
+    "maisons"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3803": {
+   "n": [
+    "Abelard"
+   ],
+   "p": [
+    48.53305,
+    2.66134
+   ],
+   "c": [
+    "melun"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3955": {
+   "n": [
+    "les Aviateurs"
+   ],
+   "p": [
+    48.78012,
+    2.21509
+   ],
+   "c": [
+    "velizy",
+    "villacoublay"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3957": {
+   "n": [
+    "la Fabrique"
+   ],
+   "p": [
+    48.90412,
+    2.26083
+   ],
+   "c": [
+    "courbevoie"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|3738": {
+   "n": [
+    "Tour Forum"
+   ],
+   "p": [
+    48.9777,
+    2.37544
+   ],
+   "c": [
+    "sarcelles"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2762": {
+   "n": [
+    "Arago"
+   ],
+   "p": [
+    48.84228,
+    2.56798
+   ],
+   "c": [
+    "grand",
+    "noisy"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2761": {
+   "n": [
+    "Corbeil Chantemerle"
+   ],
+   "p": [
+    48.60867,
+    2.47098
+   ],
+   "c": [
+    "corbeil",
+    "essonnes"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4111": {
+   "n": [
+    "Coloc Kaps Sarcelles"
+   ],
+   "p": [
+    48.9777,
+    2.37544
+   ],
+   "c": [
+    "sarcelles"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2179": {
+   "n": [
+    "Marie Laurencin"
+   ],
+   "p": [
+    48.867,
+    2.54704
+   ],
+   "c": [
+    "marne",
+    "neuilly"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2195": {
+   "n": [
+    "Maria Zambrano"
+   ],
+   "p": [
+    48.904,
+    2.389
+   ],
+   "c": [
+    "aubervilliers"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2196": {
+   "n": [
+    "Marie-Claire Bourdieu"
+   ],
+   "p": [
+    48.936,
+    2.372
+   ],
+   "c": [
+    "denis",
+    "saint"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2190": {
+   "n": [
+    "Joseph Turner"
+   ],
+   "p": [
+    48.936,
+    2.354
+   ],
+   "c": [
+    "denis",
+    "saint"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2171": {
+   "n": [
+    "Daniel Morélon"
+   ],
+   "p": [
+    48.789,
+    2.034
+   ],
+   "c": [
+    "bretonneux",
+    "montigny"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|2184": {
+   "n": [
+    "Antarès"
+   ],
+   "p": [
+    48.956,
+    2.197
+   ],
+   "c": [
+    "cormeilles",
+    "parisis"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4337": {
+   "n": [
+    "Stud'City Paris le Perreux"
+   ],
+   "p": [
+    48.85032,
+    2.49398
+   ],
+   "c": [
+    "marne",
+    "perreux"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4338": {
+   "n": [
+    "Stud'City Vélizy"
+   ],
+   "p": [
+    48.78027,
+    2.21316
+   ],
+   "c": [
+    "velizy",
+    "villacoublay"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4340": {
+   "n": [
+    "Stud'City Colline de l'Arche"
+   ],
+   "p": [
+    48.89825,
+    2.23336
+   ],
+   "c": [
+    "courbevoie"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4341": {
+   "n": [
+    "Stud'City Val d'Europe"
+   ],
+   "p": [
+    48.85118,
+    2.81937
+   ],
+   "c": [
+    "bailly",
+    "romainvilliers"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4342": {
+   "n": [
+    "Stud'City Paris Meudon"
+   ],
+   "p": [
+    48.7832,
+    2.22703
+   ],
+   "c": [
+    "meudon"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4348": {
+   "n": [
+    "Stud'City Frères Lumière"
+   ],
+   "p": [
+    48.89354,
+    2.43566
+   ],
+   "c": [
+    "romainville"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  },
+  "monlogementetudiant|4350": {
+   "n": [
+    "Stud'City les Académies"
+   ],
+   "p": [
+    48.84594,
+    2.45664
+   ],
+   "c": [
+    "vincennes"
+   ],
+   "s": 1797239905.5877728,
+   "a": 0
+  }
+ },
+ "_last_run": 1797239905.5877728,
+ "_list_day": "2026-12-14"
 }
