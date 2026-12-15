@@ -741,7 +741,8 @@
   },
   "arpej|residence-etudiante-georges-melies-montreuil": {
    "n": [
-    "Georges Méliès"
+    "Georges Méliès",
+    "Georges Mélies"
    ],
    "p": [
     48.86632,
@@ -755,7 +756,8 @@
   },
   "arpej|jean-zayresidence-etudiante-cesson": {
    "n": [
-    "Jean Zay (partie Pour Etudiants)"
+    "Jean Zay (partie Pour Etudiants)",
+    "Jean Zay (Partie pour Etudiants)"
    ],
    "p": [
     48.5731,
@@ -840,7 +842,8 @@
   },
   "arpej|residence-etudiants-thais-arpej": {
    "n": [
-    "La Belle Épine"
+    "La Belle Épine",
+    "Résidence la Belle Epine"
    ],
    "p": [
     48.75961,
@@ -854,7 +857,8 @@
   },
   "arpej|andre-devambez-residence-etudiante-neuilly-plaisance": {
    "n": [
-    "André Devambez"
+    "André Devambez",
+    "Andre Devambez"
    ],
    "p": [
     48.85319,
