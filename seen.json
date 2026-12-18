@@ -1300,7 +1300,7 @@
    "c": [
     "bezons"
    ],
-   "s": 1797582495.1514854,
+   "s": 1797593329.7109363,
    "a": 1797528146.1799002
   },
   "arpej|victor-guerreau-residence-etudiante-velizy-villacoublay": {
@@ -1332,6 +1332,20 @@
    ],
    "s": 1797590329.560153,
    "a": 1797590329.560153
+  },
+  "arpej|les-choux-de-creteil-residence-etudiante": {
+   "n": [
+    "Les Choux"
+   ],
+   "p": [
+    48.78512,
+    2.44462
+   ],
+   "c": [
+    "creteil"
+   ],
+   "s": 1797593329.7109363,
+   "a": 1797593329.7109363
   }
  },
  "_last_run": 1797586694.5284014,
