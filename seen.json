@@ -1158,7 +1158,7 @@
     "cergy",
     "pontoise"
    ],
-   "s": 1797854039.8171027,
+   "s": 1797940845.1280477,
    "a": 1797495106.3562348
   },
   "crous|1716": {
@@ -1301,7 +1301,7 @@
    "c": [
     "bezons"
    ],
-   "s": 1797930022.6958477,
+   "s": 1797940845.1280477,
    "a": 1797528146.1799002
   },
   "arpej|victor-guerreau-residence-etudiante-velizy-villacoublay": {
@@ -1524,6 +1524,21 @@
    ],
    "s": 1797937247.4346123,
    "a": 1797937247.4346123
+  },
+  "arpej|porte-ditalie-residence-etudiante-le-kremlin-bicetre": {
+   "n": [
+    "Porte D’Italie"
+   ],
+   "p": [
+    48.81557,
+    2.3635
+   ],
+   "c": [
+    "bicetre",
+    "kremlin"
+   ],
+   "s": 1797940845.1280477,
+   "a": 1797940845.1280477
   }
  },
  "_last_run": 1797934244.625682,
